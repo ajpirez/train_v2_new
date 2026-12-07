@@ -2,71 +2,61 @@
 
 Proyecto individual del módulo 3 de Experimentación computacional (Pablo Roman Asenjo, USACH).
 
-## Objetivo general
+Autor: Alejandro Jesús Pirez Prendes.
 
-Medir si la nota (F1) de un detector de texto de IA baja cuando la prueba usa un modelo de IA que no estuvo en el entrenamiento.
+## Pregunta
 
-## Estructura del repo
+Si entreno un detector sin una familia de IA, ¿el F1 baja al probarlo con esa familia?
+
+H0: la mediana de esa caída es 0. H1: es mayor que 0. Alfa 0,05, una cola.
+
+La caída es el F1 de las familias que sí entraron menos el F1 de la familia que quedó afuera. El Wilcoxon no usa las 50 filas. Usa 10 números, uno por semilla: el promedio de las cinco familias de ese corte.
+
+## Estructura
 
 ```
-proyecto_pablo/
-├── notebooks/01_PoC_preliminar.ipynb   # Entrega 2
-├── src/
-│   ├── data_loader.py
-│   ├── models.py
-│   └── stats_tests.py                 # para Entrega 3
-├── data/raw/                          # poner aquí train_v2_drcat_02.csv
-├── results/metrics_summary.csv
-├── semana_2/                          # presentación Entrega 2
-├── presentacion/                      # presentación Entrega 1
-└── requirements.txt
+notebooks/01_PoC_preliminar.ipynb          una corrida
+notebooks/02_experimentos_hipotesis.ipynb  las 50 corridas
+notebooks/03_prototipo_final.ipynb         lee los CSV y escribe la lectura
+src/data_loader.py                         muestra y partición
+src/models.py                              TF-IDF + logística
+src/stats_tests.py                         Wilcoxon, intervalo y chequeo t
+src/experiment.py                          las 50 vueltas
+entrega/Experimento.pptx                   presentación
+entrega/Informe.docx                       informe
+presentacion/                              presentación inicial
+semana_2/                                  presentación de la corrida preliminar
 ```
 
-## Datos (DAIGT V2)
+## Datos
 
-1. Descarga: https://www.kaggle.com/datasets/thedrcat/daigt-v2-train-dataset  
-2. Deja el CSV como `data/raw/train_v2_drcat_02.csv`  
-3. O súbelo a Drive (público) y define `DRIVE_FILE_ID` en Colab.
+DAIGT V2: https://www.kaggle.com/datasets/thedrcat/daigt-v2-train-dataset
 
-Para probar el código sin Kaggle (solo desarrollo local):
+El archivo es `train_v2_drcat_02.csv`. En local va en `data/raw/`. No se sube a git. En Colab la notebook lo baja de Drive con el `DRIVE_FILE_ID` que ya trae.
 
-```bash
-python scripts/make_smoke_csv.py
-```
+Familias, una fuente cada una:
 
-Ese CSV sintético **no** reemplaza DAIGT en la entrega real.
+- GPT: `chat_gpt_moth`
+- Llama: `llama2_chat`
+- Mistral: `mistral7binstruct_v2`
+- Claude: `darragh_claude_v7`
+- Falcon: `falcon_180b_v1`
+- Humanos: `persuade_corpus`
 
-## Entrega 1 — 17–24 nov
+## Cómo se corre
 
-- `presentacion/Semana1_Problema_hipotesis_plan.pptx`
+`notebooks/02_experimentos_hipotesis.ipynb` hace las 50 corridas. Cada F1 sale de 200 textos de una familia y los mismos 200 humanos. F1 visto es el promedio de las cuatro que entraron. Tarda unos cinco minutos.
 
-## Entrega 2 — 1 dic (PoC)
+`notebooks/03_prototipo_final.ipynb` lee `results/` y no reentrena si los CSV ya están. Si faltan, repite las 50.
 
-Presentación: `semana_2/Semana2_PoC_preliminar.pptx`  
-Notebook: `notebooks/01_PoC_preliminar.ipynb`
+Salidas, que la notebook vuelve a crear (no van a git):
 
-**Qué hace el PoC**
-1. Deja afuera 1 IA (Claude por defecto).
-2. Entrena TF-IDF + regresión logística con personas + las otras 4.
-3. Calcula F1 visto, F1 no visto y la caída.
-4. Guarda `results/metrics_summary.csv`.
+- `results/runs_50.csv`
+- `results/inference.csv`
+- `results/family_summary.csv`
 
-En Colab: abre la notebook, cambia `REPO_URL` a tu GitHub, sube el CSV o pon `DRIVE_FILE_ID`, y haz **Runtime → Run all**.
+## Colab
 
-## Entregas siguientes
+Repo: https://github.com/ajpirez/train_v2_new
 
-| Fecha | Qué |
-| --- | --- |
-| 8 dic | 50 corridas + Wilcoxon (`02_experimentos_hipotesis.ipynb`) |
-| 15 dic | Prototipo final + informe |
-
-## Familias
-
-| Familia | Fuente DAIGT |
-| --- | --- |
-| GPT | `chat_gpt_moth` |
-| Llama | `llama2_chat` |
-| Mistral | `mistral7binstruct_v2` |
-| Claude | `darragh_claude_v7` |
-| Falcon | `falcon_180b_v1` |
-| Humanos | `persuade_corpus` |
+Abrir la notebook, Runtime → Run all. La primera celda clona el repo. El CSV se descarga solo si no está en `data/raw/`.

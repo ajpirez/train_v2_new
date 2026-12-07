@@ -71,6 +71,55 @@ def evaluate_detector(
     )
 
 
+def run_holdout(
+    train_texts: np.ndarray,
+    train_labels: np.ndarray,
+    human_texts: np.ndarray,
+    human_labels: np.ndarray,
+    ai_tests: Dict[str, tuple],
+    held_out_family: str,
+    random_state: int = 0,
+) -> Dict[str, object]:
+    """
+    Entrena una vez y mide cada familia por separado.
+
+    Cada test junta los mismos humanos de prueba con los 200 textos de una
+    familia. F1 visto es el promedio de las familias que sí entraron al
+    entrenamiento. F1 no visto es la familia dejada afuera.
+    """
+    if held_out_family not in ai_tests:
+        raise ValueError(f"No hay test para la familia {held_out_family}.")
+
+    model = build_detector(random_state=random_state)
+    model.fit(train_texts, train_labels)
+
+    per_family: Dict[str, EvalResult] = {}
+    for family, (texts, labels) in ai_tests.items():
+        combo_x = np.concatenate([human_texts, texts])
+        combo_y = np.concatenate([human_labels, labels])
+        per_family[family] = evaluate_detector(model, combo_x, combo_y)
+
+    seen = [per_family[name] for name in ai_tests if name != held_out_family]
+    unseen = per_family[held_out_family]
+    if len(seen) != 4:
+        raise ValueError("Se esperaban 4 familias vistas.")
+
+    f1_seen = float(np.mean([item.f1 for item in seen]))
+    precision_seen = float(np.mean([item.precision for item in seen]))
+    recall_seen = float(np.mean([item.recall for item in seen]))
+    return {
+        "f1_seen": f1_seen,
+        "precision_seen": precision_seen,
+        "recall_seen": recall_seen,
+        "f1_unseen": unseen.f1,
+        "precision_unseen": unseen.precision,
+        "recall_unseen": unseen.recall,
+        "n_test": int(unseen.n),
+        "drop": f1_seen - unseen.f1,
+        "per_family_f1": {name: item.f1 for name, item in per_family.items()},
+    }
+
+
 def run_poc(
     train_texts: np.ndarray,
     train_labels: np.ndarray,

@@ -190,5 +190,58 @@ def split_poc(
     }
 
 
+def split_holdout(
+    sample: pd.DataFrame,
+    held_out_family: str = "Claude",
+    seed: int = 0,
+    train_ai: int = 800,
+    test_ai: int = 200,
+    train_human: int = 3200,
+    test_human: int = 200,
+) -> Dict[str, object]:
+    """
+    Partición del experimento confirmatorio.
+
+    El muestreo sigue el mismo orden que split_poc, pero no junta las
+    familias vistas en un solo test. Cada familia queda con 200 textos de
+    prueba. Los 200 humanos de prueba son los mismos para todas. El bloque
+    de entrenamiento de la familia que queda afuera no entra al train.
+    """
+    if held_out_family not in FAMILY_SOURCES:
+        raise ValueError(
+            f"Familia desconocida: {held_out_family}. Usa una de {list(FAMILY_SOURCES)}"
+        )
+
+    rng = np.random.default_rng(seed)
+    humans = sample[sample["family"] == "Human"].copy()
+    if len(humans) < train_human + test_human:
+        raise ValueError("No hay suficientes ensayos humanos en la muestra.")
+
+    h_idx = rng.permutation(humans.index.to_numpy())
+    human_train = humans.loc[h_idx[:train_human]]
+    human_test = humans.loc[h_idx[train_human : train_human + test_human]]
+
+    train_parts = [human_train]
+    ai_test: Dict[str, pd.DataFrame] = {}
+
+    for family in FAMILY_SOURCES:
+        fam = sample[sample["family"] == family].copy()
+        if len(fam) < train_ai + test_ai:
+            raise ValueError(f"No hay suficientes textos de {family}.")
+        f_idx = rng.permutation(fam.index.to_numpy())
+        fam_train = fam.loc[f_idx[:train_ai]]
+        fam_test = fam.loc[f_idx[train_ai : train_ai + test_ai]]
+        ai_test[family] = fam_test.reset_index(drop=True)
+        if family != held_out_family:
+            train_parts.append(fam_train)
+
+    return {
+        "train": pd.concat(train_parts, ignore_index=True),
+        "human_test": human_test.reset_index(drop=True),
+        "ai_test": ai_test,
+        "held_out_family": held_out_family,
+    }
+
+
 def make_xy(df: pd.DataFrame) -> Tuple[np.ndarray, np.ndarray]:
     return df["text"].to_numpy(), df["label"].to_numpy()
