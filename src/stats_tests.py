@@ -1,7 +1,7 @@
 """Contrastes del experimento confirmatorio.
 
-La unidad del test es la semilla: 10 caídas, cada una es el promedio de las
-cinco familias. Las 50 filas no entran al Wilcoxon.
+La unidad del test es la semilla: una caída por semilla, el promedio de las
+cinco familias. Las filas sueltas no entran al Wilcoxon.
 """
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ def bootstrap_median_ci(
 
 def sensitivity_t_test(drops: np.ndarray, alpha: float = 0.05) -> Dict[str, float]:
     """
-    t de una muestra solo si las 10 caídas no rechazan simetría.
+    t de una muestra solo si las caídas por semilla no rechazan simetría.
 
     Shapiro es un filtro, no el resultado. Si no se ve simetría, t_reported
     queda en 0 y el contraste que vale es Wilcoxon.

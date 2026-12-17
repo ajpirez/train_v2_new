@@ -10,18 +10,18 @@ Si entreno un detector sin una familia de IA, ¿el F1 baja al probarlo con esa f
 
 H0: la mediana de esa caída es 0. H1: es mayor que 0. Alfa 0,05, una cola.
 
-La caída es el F1 de las familias que sí entraron menos el F1 de la familia que quedó afuera. El Wilcoxon no usa las 50 filas. Usa 10 números, uno por semilla: el promedio de las cinco familias de ese corte.
+La caída es el F1 de las familias que sí entraron menos el F1 de la familia que quedó afuera. El Wilcoxon no usa las 100 filas. Usa 20 números, uno por semilla: el promedio de las cinco familias de ese corte.
 
 ## Estructura
 
 ```
 notebooks/01_PoC_preliminar.ipynb          una corrida
-notebooks/02_experimentos_hipotesis.ipynb  las 50 corridas
+notebooks/02_experimentos_hipotesis.ipynb  las 20 repeticiones
 notebooks/03_prototipo_final.ipynb         lee los CSV y escribe la lectura
 src/data_loader.py                         muestra y partición
 src/models.py                              TF-IDF + logística
 src/stats_tests.py                         Wilcoxon, intervalo y chequeo t
-src/experiment.py                          las 50 vueltas
+src/experiment.py                          las 20 repeticiones
 entrega/Experimento.pptx                   presentación
 entrega/Informe.docx                       informe
 presentacion/                              presentación inicial
@@ -45,13 +45,13 @@ Familias, una fuente cada una:
 
 ## Cómo se corre
 
-`notebooks/02_experimentos_hipotesis.ipynb` hace las 50 corridas. Cada F1 sale de 200 textos de una familia y los mismos 200 humanos. F1 visto es el promedio de las cuatro que entraron. Tarda unos cinco minutos.
+`notebooks/02_experimentos_hipotesis.ipynb` hace las 20 repeticiones (5 familias por repetición, 100 entrenamientos). Cada F1 sale de 200 textos de una familia y los mismos 200 humanos. F1 visto es el promedio de las cuatro que entraron. Tarda unos diez minutos.
 
-`notebooks/03_prototipo_final.ipynb` lee `results/` y no reentrena si los CSV ya están. Si faltan, repite las 50.
+`notebooks/03_prototipo_final.ipynb` lee `results/` y no reentrena si los CSV ya están. Si faltan, repite las 100.
 
 Salidas, que la notebook vuelve a crear (no van a git):
 
-- `results/runs_50.csv`
+- `results/runs.csv`
 - `results/inference.csv`
 - `results/family_summary.csv`
 

@@ -1,4 +1,4 @@
-"""50 entrenamientos: 5 familias afuera × 10 semillas de partición."""
+"""100 entrenamientos: 5 familias afuera × 20 semillas de partición."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from stats_tests import (
 )
 
 SAMPLE_SEED = 42
-SPLIT_SEEDS = tuple(range(10))
+SPLIT_SEEDS = tuple(range(20))
 ROC_ORDER = ("Llama", "Claude", "Falcon", "Mistral", "GPT")
 ROC_GRID = np.linspace(0.0, 1.0, 201)
 
@@ -230,7 +230,7 @@ def save_results(
 ) -> None:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    runs.to_csv(out / "runs_50.csv", index=False)
+    runs.to_csv(out / "runs.csv", index=False)
     inference.to_csv(out / "inference.csv", index=False)
     families.to_csv(out / "family_summary.csv", index=False)
     curves = runs.attrs.get("roc_curves")
@@ -244,7 +244,7 @@ def save_results(
 def load_results(out_dir: str | Path = "results") -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     out = Path(out_dir)
     return (
-        pd.read_csv(out / "runs_50.csv"),
+        pd.read_csv(out / "runs.csv"),
         pd.read_csv(out / "inference.csv"),
         pd.read_csv(out / "family_summary.csv"),
     )
@@ -305,7 +305,7 @@ def conclusion_lines(inference: pd.DataFrame, families: pd.DataFrame) -> list[st
 def results_ready(out_dir: str | Path = "results") -> bool:
     out = Path(out_dir)
     needed = (
-        "runs_50.csv",
+        "runs.csv",
         "inference.csv",
         "family_summary.csv",
         "roc_summary.csv",
